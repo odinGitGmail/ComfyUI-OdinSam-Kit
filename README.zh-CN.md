@@ -1,14 +1,33 @@
-# OdinSamKit
-
-可复用的 **ComfyUI 节点 UI 工具包** — 分区折叠、按值显隐，以及 **动态 I/O（真实增删接线口）**。
-
-这里**不放业务逻辑**。业务仓把本库当作**可选增强**。
-
-[English](./README.md)
+<div align="center">
+  <h1>OdinSamKit</h1>
+  <p>
+    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+    <a href="pyproject.toml"><img alt="Version" src="https://img.shields.io/badge/version-0.2.11-blue.svg"></a>
+    <a href="https://github.com/comfyanonymous/ComfyUI"><img alt="ComfyUI" src="https://img.shields.io/badge/ComfyUI-Custom%20Node-00b894.svg"></a>
+    <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-%3E%3D3.9-3776AB.svg"></a>
+    <a href="https://registry.comfy.org/publishers/odinsam-cn/nodes/odinsam-kit"><img alt="Registry" src="https://img.shields.io/badge/Registry-odinsam--kit-6c5ce7.svg"></a>
+  </p>
+  <p>
+    <a href="README.md">English</a> ·
+    <a href="README.zh-CN.md">中文</a>
+  </p>
+  <p>
+    可复用的 <b>ComfyUI 节点 UI 工具包</b> — 分区折叠、按值显隐，
+    以及 <b>动态 I/O（真实增删接线口）</b>。
+  </p>
+  <p>
+    这里<b>不放业务逻辑</b>。业务仓把本库当作<b>可选增强</b>。
+  </p>
+  <p>
+    <b>分类：</b> <code>OdinSamKit</code> ·
+    <b>Registry：</b> <code>odinsam-kit</code> ·
+    <b>Publisher：</b> <code>odinsam-cn</code>
+  </p>
+</div>
 
 ---
 
-## 功能（v0.2.2）
+## 功能（v0.2.11）
 
 | 功能 | 策略 | 说明 |
 |------|------|------|

@@ -1,14 +1,34 @@
-# OdinSamKit
-
-Reusable **ComfyUI node UI toolkit** — section collapse, value-based visibility, and **dynamic I/O** (real add/remove ports).
-
-Business logic does **not** belong here. Business packs treat this kit as an **optional enhancement**.
-
-[中文说明](./README.zh-CN.md)
+<div align="center">
+  <h1>OdinSamKit</h1>
+  <p>
+    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+    <a href="pyproject.toml"><img alt="Version" src="https://img.shields.io/badge/version-0.2.11-blue.svg"></a>
+    <a href="https://github.com/comfyanonymous/ComfyUI"><img alt="ComfyUI" src="https://img.shields.io/badge/ComfyUI-Custom%20Node-00b894.svg"></a>
+    <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-%3E%3D3.9-3776AB.svg"></a>
+    <a href="https://registry.comfy.org/publishers/odinsam-cn/nodes/odinsam-kit"><img alt="Registry" src="https://img.shields.io/badge/Registry-odinsam--kit-6c5ce7.svg"></a>
+  </p>
+  <p>
+    <a href="README.md">English</a> ·
+    <a href="README.zh-CN.md">中文</a>
+  </p>
+  <p>
+    Reusable <b>ComfyUI node UI toolkit</b> — section collapse, value-based visibility,
+    and <b>dynamic I/O</b> (real add/remove ports).
+  </p>
+  <p>
+    Business logic does <b>not</b> belong here.
+    Business packs treat this kit as an <b>optional enhancement</b>.
+  </p>
+  <p>
+    <b>Category:</b> <code>OdinSamKit</code> ·
+    <b>Registry:</b> <code>odinsam-kit</code> ·
+    <b>Publisher:</b> <code>odinsam-cn</code>
+  </p>
+</div>
 
 ---
 
-## Features (v0.2.2)
+## Features (v0.2.11)
 
 | Feature | Strategy | Description |
 |--------|----------|-------------|
