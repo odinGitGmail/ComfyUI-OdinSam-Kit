@@ -27,13 +27,16 @@
 
 ---
 
-## 功能（v0.2.11）
+## 功能（v0.2.29）
 
 | 功能 | 策略 | 说明 |
 |------|------|------|
-| 分区标题 + 折叠 | hide 控件/口 | 点击标题展开/收起 |
-| 状态记忆 | `node.properties` | 折叠状态随工作流保存 |
-| 按控件值显隐 | **hide** | 根据另一控件值显示/隐藏 |
+| 图2 控件行 | CSS 换肤 | 仅 KIT 节点：整行圆角底、标签高亮；**不改节点外壳色** |
+| 可选 grow 预览 | **吃多余高度** | `grow.widgets` 声明的控件随节点拉高（默认最小高 160，可配 `minHeight`）；未声明节点行为不变 |
+| 节点高度 | **默认锁内容高** | 不写或 `size.height: "content"`：无多行/`grow` 时收回内容高；`size.height: "free"`：KIT 不改高度（给官方预览等） |
+| 分区标题 + 折叠 | **控件 hide / 口增删** | 点击标题展开/收起 |
+| 状态记忆 | `node.properties` | 折叠状态与口 catalog 随工作流保存 |
+| 按控件值显隐 | **控件 hide / 口增删** | 根据另一控件值显示/隐藏 |
 | **链式接线口** | **只增删** | 接上 `a` 才出现 `b`（对齐 FormatPaths）。**不用 hide。** |
 | **计数同步输出口** | **增删** | 按 count 同步 `path_1…N` 输出口 |
 | 计数同步控件 | hide | 同步 `template_1…N` 可见性（保护 `widgets_values`） |
@@ -44,8 +47,13 @@
 
 ### 重要：hide 与增删
 
-- **链式口**、**count 同步的输出口**使用 `addInput` / `removeInput` / `addOutput` / `removeOutput`。
-- 「接上 a 才出现 b」**不能**靠 `hidden=true`。这是对照 FormatPaths 明确否决的做法（节点要变矮，空口不能留着）。
+| 对象 | 策略 | 说明 |
+|------|------|------|
+| 控件（widgets） | **hide** | 保护 `widgets_values` |
+| 接线口（inputs / 链式 / count 输出） | **增删** | 现行 Vue 前端不按 `input.hidden` 过滤圆点 |
+
+- 分区 / `visibility` 判定应隐藏的口会 `removeInput`（**已接线允许断线**），再显示时按 catalog 原 type 加回。
+- 「接上 a 才出现 b」**不能**靠 `hidden=true`。
 
 ---
 
@@ -59,8 +67,26 @@ git clone <你的仓库地址> OdinSamKit
 重启 ComfyUI。控制台：
 
 ```js
-window.OdinSamKit.version  // "0.2.2"
+window.OdinSamKit.version  // 当前版本号
+window.OdinSamKit.isSkinEnabled()  // 皮肤 UI 是否开启（默认 false）
+window.OdinSamKit.skin.settingId   // "OdinSamKit.UI.EnableSkin"
 ```
+
+也可看 DOM：`document.documentElement.classList.contains("osk-skin-on")`。
+
+自绘套壳的业务节点（如自建 toggle 行）必须：
+
+```js
+const on = window.OdinSamKit?.isSkinEnabled?.() ?? false;
+if (!on) {
+  // 不要强挂 odinsam_kit.css / 不要建 osk-widget-row 壳
+}
+window.OdinSamKit?.skin?.onChange?.((enabled) => {
+  // 开关变化；关闭时 KIT 会刷新页面
+});
+```
+
+说明：**关皮肤只关壳与皮肤 CSS**；`linkChains` / `countSync` / `visibility` / 收高仍由 `ensureKit`→`refreshDynamic` 执行，不依赖 `odinsam_kit.css`。
 
 节点：
 
@@ -124,11 +150,33 @@ window.OdinSamKit.version  // "0.2.2"
     }
   ],
   "sections": [],
-  "visibility": []
+  "visibility": [],
+  "grow": {
+    "widgets": ["preview"],
+    "minHeight": 160
+  }
 }
 ```
 
 也可用 `linkChains.names` 代替 `letters`。
+
+### 可选 grow（底部预览等）
+
+```json
+"grow": { "widgets": ["preview"], "minHeight": 160 }
+```
+
+- 仅声明名的控件吃节点多余高度；默认最小高 160，可用 `minHeight` 覆盖。
+- 未声明 `grow` 的节点：高度行为与改前一致（仅多行文本可长高）。
+
+### 可选自由高度（官方预览等）
+
+```json
+"size": { "height": "free" }
+```
+
+- 默认 / `"content"`：与现在相同（无多行文本 / `grow.widgets` 时收回内容高度）。
+- `"free"`：KIT **不写回高度**、**不设 `--node-height`**、**不清用户拉高**；宽度逻辑不变。无需再声明占位控件。
 
 ### 分区与 countSync
 
@@ -140,10 +188,11 @@ window.OdinSamKit.version  // "0.2.2"
 
 - 有 `widgets` → 插到第一个存在的控件前。
 - **仅有 inputs**（无 widgets）→ 插到**控件区顶部**（紧挨已有 `osk_*` 头/按钮之后、业务控件之前）。请按视觉顺序声明 `sections`。
+- **`sections: []` 或不写分区** → 不创建标题；若节点上仍有旧的 `osk_section_*`，KIT 会拆除（与 FormatPaths 一致）。
 
 ### 链式口 + 分区折叠
 
-若 `sections[].inputs` 与 `linkChains` 名称重叠：折叠时对未接线口 **removeInput**，已接线口保留并 hide；展开后再跑 link-chain sync。不要依赖单独的 `input.hidden`。
+若 `sections[].inputs` 与 `linkChains` 名称重叠：折叠时对该口 **removeInput**（含已接线，允许断线）；展开后再跑 link-chain sync。不要依赖 `input.hidden`。
 
 ### 口上显示名（大多数用 KIT / 少数自控）
 

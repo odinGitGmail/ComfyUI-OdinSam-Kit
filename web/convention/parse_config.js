@@ -97,6 +97,37 @@ function normalizeLabels(raw) {
  * @param {any} raw
  * @returns {object|null}
  */
+/**
+ * 可选 grow：声明的控件吃节点多余高度（如底部预览）。
+ * @param {any} raw
+ * @returns {{ widgets: string[], minHeight: number|null }}
+ */
+function normalizeGrow(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        return { widgets: [], minHeight: null };
+    }
+    const widgets = asStringArray(raw.widgets).filter(Boolean);
+    let minHeight = null;
+    if (raw.minHeight != null && Number.isFinite(Number(raw.minHeight))) {
+        minHeight = Math.max(40, Math.floor(Number(raw.minHeight)));
+    }
+    return { widgets, minHeight };
+}
+
+/**
+ * 节点外框高度策略：缺省 content（锁回内容高）；free = KIT 不改高度。
+ * @param {any} raw
+ * @returns {{ height: "content"|"free" }}
+ */
+function normalizeSize(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        return { height: "content" };
+    }
+    return {
+        height: raw.height === "free" ? "free" : "content",
+    };
+}
+
 export function normalizeConfig(raw) {
     if (!raw || typeof raw !== "object") return null;
 
@@ -128,6 +159,8 @@ export function normalizeConfig(raw) {
     const countSync = normalizeCountSync(raw.countSync);
     const countButtons = normalizeCountButtons(raw.countButtons);
     const labels = normalizeLabels(raw.labels);
+    const grow = normalizeGrow(raw.grow);
+    const size = normalizeSize(raw.size);
 
     const hasAnything =
         sections.length ||
@@ -135,7 +168,9 @@ export function normalizeConfig(raw) {
         linkChains.length ||
         countSync.length ||
         countButtons.length ||
-        Object.keys(labels).length;
+        Object.keys(labels).length ||
+        (grow.widgets && grow.widgets.length) ||
+        size.height === "free";
 
     if (!hasAnything) return null;
 
@@ -147,6 +182,8 @@ export function normalizeConfig(raw) {
         countSync,
         countButtons,
         labels,
+        grow,
+        size,
     };
 }
 

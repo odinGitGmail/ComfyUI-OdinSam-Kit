@@ -28,13 +28,16 @@
 
 ---
 
-## Features (v0.2.11)
+## Features (v0.2.29)
 
 | Feature | Strategy | Description |
 |--------|----------|-------------|
-| Section titles + collapse | hide widgets/inputs | Click header to expand/collapse a group |
-| State memory | `node.properties` | Collapse state saved with the workflow |
-| Value visibility | **hide** | Show/hide by another widget’s value |
+| Figure-2 widget rows | CSS reskin | KIT nodes only: unified rounded row, bright label. **Node chrome colors unchanged.** |
+| Optional grow preview | **consumes extra height** | Widgets listed in `grow.widgets` grow with the node (default min 160px, overridable via `minHeight`). Nodes without `grow` keep previous behavior. |
+| Node height | **lock to content by default** | Omit or `size.height: "content"`: shrink to content when no multiline/`grow`. `size.height: "free"`: KIT leaves height alone (for native preview, etc.). |
+| Section titles + collapse | **widgets hide / inputs add-remove** | Click header to expand/collapse a group |
+| State memory | `node.properties` | Collapse state + input catalog saved with the workflow |
+| Value visibility | **widgets hide / inputs add-remove** | Show/hide by another widget’s value |
 | **Link-chain inputs** | **add / remove only** | Connect `a` → then `b` appears (FormatPaths-style). **Not hide.** |
 | **Count-sync outputs** | **add / remove** | Sync `path_1…N` outputs to a count widget |
 | Count-sync widgets | hide | Sync `template_1…N` visibility (safe for `widgets_values`) |
@@ -45,8 +48,13 @@
 
 ### Important: hide vs add/remove
 
-- **Link-chain** and **count-sync outputs** use `addInput` / `removeInput` / `addOutput` / `removeOutput`.
-- Do **not** expect “connect a → show b” to work via `hidden=true`. That was explicitly rejected for FormatPaths-like UX (node height must shrink; empty slots must not linger).
+| Target | Strategy | Notes |
+|--------|----------|-------|
+| Widgets | **hide** | Keeps `widgets_values` stable |
+| Inputs (section / visibility / link-chain / count outputs) | **add / remove** | Current Vue nodes still draw dots for `input.hidden` |
+
+- Hidden section / visibility inputs are `removeInput` (**linked sockets may disconnect**), then restored with the catalogued type.
+- Do **not** expect “connect a → show b” via `hidden=true`.
 
 ---
 
@@ -60,8 +68,14 @@ git clone <your-repo-url> OdinSamKit
 Restart ComfyUI. Console check:
 
 ```js
-window.OdinSamKit.version  // "0.2.2"
+window.OdinSamKit.version  // current version
+window.OdinSamKit.isSkinEnabled()  // skin UI on/off (default false)
+window.OdinSamKit.skin.settingId   // "OdinSamKit.UI.EnableSkin"
 ```
+
+DOM probe: `document.documentElement.classList.contains("osk-skin-on")`.
+
+Business nodes that self-draw kit rows must check `isSkinEnabled()` before loading `odinsam_kit.css` / building shells; use `skin.onChange` to react. Turning skin off reloads the page.
 
 Nodes:
 
@@ -125,11 +139,33 @@ Nodes:
     }
   ],
   "sections": [],
-  "visibility": []
+  "visibility": [],
+  "grow": {
+    "widgets": ["preview"],
+    "minHeight": 160
+  }
 }
 ```
 
 `linkChains.names` can replace `letters` if you need non-letter port names.
+
+### Optional grow (bottom preview, etc.)
+
+```json
+"grow": { "widgets": ["preview"], "minHeight": 160 }
+```
+
+- Only listed widgets consume extra node height; default min height is 160 (override with `minHeight`).
+- Nodes without `grow` keep prior behavior (only multiline text grows).
+
+### Optional free height (native preview, etc.)
+
+```json
+"size": { "height": "free" }
+```
+
+- Default / `"content"`: same as today (shrink to content when no multiline / `grow.widgets`).
+- `"free"`: KIT does **not** write height back, does **not** set `--node-height`, does **not** clear user resize; width logic unchanged. No placeholder widget required.
 
 ### Sections + countSync
 
@@ -141,10 +177,11 @@ If `template_N` (or any widget) is listed in both `sections[].widgets` and `coun
 
 - Has `widgets` → header is inserted before the first existing widget.
 - **Inputs-only** section (no widgets) → header is placed at the **top of the widget area** (after other `osk_*` headers/buttons, before business widgets). Declare sections in visual order.
+- **`sections: []` / no sections** → no headers; any leftover `osk_section_*` widgets are removed (FormatPaths-style).
 
 ### Link-chain inputs + section collapse
 
-If `sections[].inputs` lists names that also belong to `linkChains`, collapse uses **removeInput** (unlinked) / keep+hide (linked)—not unreliable `input.hidden` alone. Expand runs normal link-chain sync again.
+If `sections[].inputs` lists names that also belong to `linkChains`, collapse always **removeInput** (including linked sockets; disconnect is allowed). Expand runs normal link-chain sync again.
 
 ### Slot labels (most nodes vs special nodes)
 

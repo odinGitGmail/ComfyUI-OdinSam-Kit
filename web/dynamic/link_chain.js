@@ -3,11 +3,11 @@
  * 语义对齐 FormatPaths：
  *   wantCount = min(max, max(min, highestLinked + 2))
  *
- * 分区折叠协同：若某链名属于已折叠分区，则对该口 remove（未接线）或 hide（已接线）；
+ * 分区折叠协同：若某链名属于已折叠分区，一律 removeInput（含已接线，允许断线）；
  * 展开后再走正常 sync。
  */
 
-import { findInput, setInputVisible } from "../core/widget_utils.js";
+import { findInput } from "../core/widget_utils.js";
 import { findInputIndex, isSlotLinked } from "./io_utils.js";
 
 /**
@@ -36,7 +36,7 @@ export function resolveChainNames(chain) {
 }
 
 /**
- * 折叠分区内的链式口：未接线 remove；已接线保留但 hide（不断线）。
+ * 折叠分区内的链式口：一律 remove（已接线也会断线）。
  * @param {object} node
  * @param {string[]} names
  * @param {Set<string>} suppressedNames
@@ -50,13 +50,11 @@ function suppressCollapsedChainSlots(node, names, suppressedNames) {
 
         const idx = findInputIndex(node, name);
         if (idx < 0) continue;
-
-        if (isSlotLinked(node.inputs[idx])) {
-            // 已接线不能 remove，只能 hide（不断线）
-            setInputVisible(node.inputs[idx], false);
-            continue;
+        try {
+            node.removeInput(idx);
+        } catch (err) {
+            console.warn("[OdinSamKit] chain removeInput failed", name, err);
         }
-        node.removeInput(idx);
     }
 }
 
@@ -76,7 +74,7 @@ export function syncLinkChain(node, chain, suppressedNames = null) {
 
     if (!node.inputs) node.inputs = [];
 
-    // 先处理折叠压制（remove / hide）
+    // 先处理折叠压制（一律 remove）
     suppressCollapsedChainSlots(node, names, suppressedNames);
 
     const type = chain.type || "*";
@@ -106,11 +104,7 @@ export function syncLinkChain(node, chain, suppressedNames = null) {
     for (let i = 0; i < wantCount; i++) {
         const name = names[i];
         if (suppressedNames?.has(name)) continue;
-        if (findInput(node, name)) {
-            // 展开后确保可见
-            setInputVisible(findInput(node, name), true);
-            continue;
-        }
+        if (findInput(node, name)) continue;
         node.addInput(name, type);
     }
 }

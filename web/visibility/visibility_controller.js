@@ -1,6 +1,6 @@
-/** 按控件值动态显隐接线口 / 控件 */
+/** 按控件值动态显隐控件（接线口在场由 input_presence 统一增删） */
 
-import { findInput, findWidget, setInputVisible, setWidgetVisible } from "../core/widget_utils.js";
+import { findWidget, setWidgetVisible } from "../core/widget_utils.js";
 
 /**
  * 规则是否命中当前 watch 值。
@@ -52,28 +52,20 @@ export function evaluateVisibility(node, rules) {
 }
 
 /**
- * 应用显隐结果（仅处理受控项；不受控的保持原样）。
+ * 应用显隐结果（仅控件；口侧由 syncInputPresence 处理）。
  * @param {object} node
  * @param {ReturnType<typeof evaluateVisibility>} evaluation
  * @param {(name:string)=>boolean} [extraWidgetVisible]
- * @param {(name:string)=>boolean} [extraInputVisible]
  */
 export function applyVisibilityEvaluation(
     node,
     evaluation,
-    extraWidgetVisible = () => true,
-    extraInputVisible = () => true
+    extraWidgetVisible = () => true
 ) {
     for (const name of evaluation.controlledWidgets) {
         const widget = findWidget(node, name);
         const show = evaluation.widgets.has(name) && extraWidgetVisible(name);
         setWidgetVisible(node, widget, show);
-    }
-
-    for (const name of evaluation.controlledInputs) {
-        const input = findInput(node, name);
-        const show = evaluation.inputs.has(name) && extraInputVisible(name);
-        setInputVisible(input, show);
     }
 }
 
@@ -90,12 +82,18 @@ export function bindWatchCallbacks(node, rules, onChange) {
         seen.add(rule.watch);
         const widget = findWidget(node, rule.watch);
         if (!widget) continue;
-
+        // 禁止重复包裹：ensureSections 多次进入时否则会指数叠加 refresh
+        if (widget.__oskVisWatchBound) {
+            widget.__oskVisOnChange = onChange;
+            continue;
+        }
+        widget.__oskVisWatchBound = true;
+        widget.__oskVisOnChange = onChange;
         const prev = widget.callback;
         widget.callback = function () {
             const result = prev?.apply(this, arguments);
             try {
-                onChange();
+                widget.__oskVisOnChange?.();
             } catch (err) {
                 console.warn("[OdinSamKit] visibility refresh failed", err);
             }

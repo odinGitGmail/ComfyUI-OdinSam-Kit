@@ -1,44 +1,37 @@
-/** 声明式 +/- 按钮：canvas button，避免 DOM 被撑高 */
+/** 声明式 +/-：一行双按钮 + 点击后强制贴内容高 */
 
-import { findWidget, setWidgetVisible } from "../core/widget_utils.js";
+import {
+    findWidget,
+    refreshNodeSize,
+    removeNodeWidget,
+    setWidgetVisible,
+} from "../core/widget_utils.js";
+import { ensureOskButtonRowWidget } from "../ui/button.js";
 import { readCount } from "./count_sync.js";
-import { removeNodeWidget } from "../sections/section_header.js";
 
 /**
  * @param {object} node
- * @param {string} name
- * @param {string} label
- * @param {()=>void} onClick
+ * @param {()=>void} [onChanged]
  */
-function ensureCanvasButton(node, name, label, onClick) {
-    let widget = findWidget(node, name);
-
-    // 旧 DOM 按钮 → 拆掉重建
-    if (widget?.element) {
-        removeNodeWidget(node, widget);
-        widget = null;
+function bumpAndRelayout(node, onChanged) {
+    node.__oskUserResized = false;
+    node.__oskPreferredHeight = 0;
+    try {
+        onChanged?.();
+    } catch (err) {
+        console.warn("[OdinSamKit] count button refresh failed", err);
     }
-
-    if (widget) {
-        widget.label = label;
-        widget.callback = () => onClick();
-        widget.computeSize = (width) => [
-            Math.max(100, Number(width) || Number(node.size?.[0]) || 200),
-            28,
-        ];
-        return widget;
+    for (const ms of [0, 40, 120, 280]) {
+        setTimeout(() => {
+            try {
+                node.__oskUserResized = false;
+                node.__oskPreferredHeight = 0;
+                refreshNodeSize(node);
+            } catch (_) {
+                /* ignore */
+            }
+        }, ms);
     }
-
-    widget = node.addWidget("button", label, null, () => onClick());
-    widget.name = name;
-    widget.label = label;
-    widget.serialize = false;
-    if (widget.options) widget.options.label = label;
-    widget.computeSize = (width) => [
-        Math.max(100, Number(width) || Number(node.size?.[0]) || 200),
-        28,
-    ];
-    return widget;
 }
 
 /**
@@ -54,6 +47,7 @@ export function ensureCountButtons(node, buttonRule, countRule, onChanged) {
     const minusName = buttonRule.minusName || `osk_minus_${buttonRule.watch}`;
     const plusLabel = buttonRule.plusLabel || "+";
     const minusLabel = buttonRule.minusLabel || "-";
+    const rowName = `osk_count_btns_${buttonRule.watch}`;
 
     const bump = (delta) => {
         const widget = findWidget(node, buttonRule.watch);
@@ -64,11 +58,24 @@ export function ensureCountButtons(node, buttonRule, countRule, onChanged) {
         next = Math.min(max, Math.max(min, next));
         if (next === widget.value) return;
         widget.value = next;
-        onChanged?.();
+        bumpAndRelayout(node, onChanged);
     };
 
-    ensureCanvasButton(node, plusName, plusLabel, () => bump(1));
-    ensureCanvasButton(node, minusName, minusLabel, () => bump(-1));
+    // 拆掉旧版两个独立全宽按钮
+    for (const legacy of [plusName, minusName]) {
+        const old = findWidget(node, legacy);
+        if (old) removeNodeWidget(node, old);
+    }
+
+    ensureOskButtonRowWidget(node, {
+        name: rowName,
+        plusName,
+        minusName,
+        plusLabel,
+        minusLabel,
+        onPlus: () => bump(1),
+        onMinus: () => bump(-1),
+    });
 
     if (buttonRule.hideWatch) {
         setWidgetVisible(node, findWidget(node, buttonRule.watch), false);

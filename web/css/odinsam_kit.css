@@ -1,45 +1,587 @@
-/* OdinSamKit 分区标题样式 */
+/* OdinSamKit：行壳 / 按钮 / 节点体底；标题条颜色仍留给业务节点 */
 
+/* —— 节点体底：比行壳 #0e0e0e 亮一档，行才能浮出 —— */
+.osk-kit-node {
+    --osk-node-body: #1a1a1a;
+}
+
+/* Vue / 常见体容器：只铺体，尽量避开标题条 */
+.osk-kit-node .node-body,
+.osk-kit-node .comfy-node-body,
+.osk-kit-node .node-content,
+.osk-kit-node .widgets,
+.osk-kit-node .node-widgets,
+.osk-kit-node .lg-node-widgets {
+    background-color: var(--osk-node-body) !important;
+}
+
+/* —— KIT 节点：接线点略提亮；藏掉 Vue 外侧重复 label —— */
+.osk-kit-node .litegraph .slot,
+.osk-kit-node [class*="slot-"],
+.osk-kit-node .node-slot,
+.osk-kit-node .lg-slot,
+.osk-kit-node .slot-circle,
+.osk-kit-node canvas + * .slot {
+    filter: brightness(1.28) saturate(1.12);
+}
+
+/* 常见 Vue 节点插槽圆点 */
+.osk-kit-node [data-slot],
+.osk-kit-node .comfy-slot,
+.osk-kit-node .socket,
+.osk-kit-node .node-input-slot,
+.osk-kit-node .node-output-slot {
+    filter: brightness(1.28) saturate(1.12);
+}
+
+/*
+ * 只给 JS 标记的 .osk-kit-row 上色（禁止盲刷 .widget/.dom-widget，否则空壳盖住画布字）。
+ * 左标签 + 右数值；分区头 / KIT 按钮除外。
+ */
+.osk-kit-node .osk-kit-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 0 12px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    max-height: 40px !important;
+    align-self: start !important;
+    flex: 0 0 auto !important;
+    border-radius: 8px !important;
+    border: 1px solid #2a2a2a !important;
+    background: #0e0e0e !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+.osk-kit-node .osk-kit-row:hover {
+    background: #141414 !important;
+    border-color: #d0d0d0 !important;
+    box-shadow: 0 0 0 1px rgba(230, 230, 230, 0.45) !important;
+}
+
+.osk-kit-node .osk-kit-row:focus-within {
+    background: #141414 !important;
+    border-color: #f0f0f0 !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) !important;
+}
+
+.osk-kit-node .osk-kit-row:focus-within:not(:hover) {
+    background: #0e0e0e !important;
+    border-color: #f0f0f0 !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) !important;
+}
+
+.osk-kit-node .osk-kit-row > .osk-kit-row__label,
+.osk-kit-node .osk-kit-row > .widget-label,
+.osk-kit-node .osk-kit-row > [class*="WidgetLabel"],
+.osk-kit-node .osk-kit-row > .widget-name {
+    display: block !important;
+    flex: 0 0 auto !important;
+    max-width: 42% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    background: transparent !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-align: left !important;
+    pointer-events: none !important;
+}
+
+.osk-kit-node .osk-kit-row > *:not(.osk-kit-row__label):not(.widget-label):not([class*="WidgetLabel"]):not(.widget-name) {
+    flex: 1 1 auto !important;
+    min-width: 3.5em !important;
+    max-width: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.osk-kit-node .osk-kit-row input:not([type="checkbox"]):not([type="radio"]),
+.osk-kit-node .osk-kit-row select,
+.osk-kit-node .osk-kit-row button,
+.osk-kit-node .osk-kit-row [role="combobox"],
+.osk-kit-node .osk-kit-row [role="button"],
+.osk-kit-node .osk-kit-row .p-select,
+.osk-kit-node .osk-kit-row .p-select-label,
+.osk-kit-node .osk-kit-row .p-dropdown-label {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    text-align: right !important;
+    justify-content: flex-end !important;
+    color: #e8e8e8 !important;
+    width: 100% !important;
+    min-width: 3.5em !important;
+    min-height: 28px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+.osk-kit-node .osk-kit-row .p-select-label,
+.osk-kit-node .osk-kit-row .p-dropdown-label,
+.osk-kit-node .osk-kit-row [data-pc-section="label"] {
+    color: #e8e8e8 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.osk-kit-node .osk-kit-row--multiline {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    min-height: 80px !important;
+    padding: 10px 12px !important;
+}
+
+.osk-kit-node .osk-kit-row--multiline > .osk-kit-row__label,
+.osk-kit-node .osk-kit-row--multiline > .widget-label {
+    max-width: 100% !important;
+}
+
+.osk-kit-node .osk-kit-row--multiline textarea,
+.osk-kit-node .osk-kit-row textarea {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    text-align: left !important;
+    color: #e8e8e8 !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+}
+
+/* KIT 自绘按钮/分区头宿主不套第二层行底 */
+.osk-kit-node .dom-widget:has(.osk-btn),
+.osk-kit-node .dom-widget:has(.osk-btn-row),
+.osk-kit-node .dom-widget:has(.osk-section-header),
+.osk-kit-node .dom-widget:has(.osk-widget-row) {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+/* —— KIT 自绘 / 就地换肤共用行壳 —— */
+.osk-kit-node .osk-widget-row,
+.osk-widget-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 12px;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    border-radius: 8px;
+    border: 1px solid #2a2a2a;
+    background: #0e0e0e;
+    box-shadow: none;
+    transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.osk-widget-row:hover,
+.osk-kit-node .osk-widget-row:hover {
+    background: #141414;
+    border-color: #d0d0d0;
+    box-shadow: 0 0 0 1px rgba(230, 230, 230, 0.45);
+}
+
+.osk-widget-row:focus-within,
+.osk-kit-node .osk-widget-row:focus-within {
+    background: #141414;
+    border-color: #f0f0f0;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.osk-widget-row:focus-within:not(:hover),
+.osk-kit-node .osk-widget-row:focus-within:not(:hover) {
+    background: #0e0e0e;
+    border-color: #f0f0f0;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.osk-widget-row--multiline,
+.osk-kit-node .osk-widget-row--multiline {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    height: auto;
+    max-height: none;
+    min-height: 80px;
+    padding: 10px 12px;
+}
+
+.osk-widget-row__label,
+.osk-kit-row__label {
+    flex: 0 1 auto;
+    max-width: 46%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    user-select: none;
+    text-align: left;
+    pointer-events: none;
+}
+
+.osk-widget-row.is-disabled .osk-widget-row__label {
+    color: #9aa3ad;
+}
+
+.osk-widget-row__control {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    height: 100%;
+}
+
+.osk-widget-row--multiline .osk-widget-row__control {
+    justify-content: stretch;
+    align-items: stretch;
+    height: auto;
+}
+
+.osk-widget-row__input,
+.osk-widget-row input,
+.osk-widget-row select,
+.osk-widget-row textarea {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #e8e8e8 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    font-family: inherit !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.osk-widget-row:not(.osk-widget-row--multiline) .osk-widget-row__input,
+.osk-widget-row:not(.osk-widget-row--multiline) input,
+.osk-widget-row:not(.osk-widget-row--multiline) select {
+    text-align: right !important;
+    height: 100% !important;
+    line-height: 1 !important;
+}
+
+.osk-widget-row--multiline textarea {
+    text-align: left !important;
+    resize: none !important;
+    line-height: 1.35 !important;
+    overflow: auto !important;
+    flex: 1 1 auto !important;
+    min-height: 48px !important;
+}
+
+.osk-widget-row__select {
+    cursor: pointer !important;
+}
+
+.osk-widget-row__step {
+    appearance: none !important;
+    border: none !important;
+    background: transparent !important;
+    color: #f2f5f8 !important;
+    cursor: pointer !important;
+    padding: 0 2px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+}
+
+/* 壳宿主：间距必须 0（曾误留 5px，两行黑底之间会空一截） */
+.dom-widget:has(.osk-widget-row),
+.dom-widget:has(.osk-kit-row),
+.osk-kit-node .dom-widget.osk-kit-row,
+.osk-kit-node .svelte-widget.osk-kit-row,
+.osk-kit-node .widget.osk-kit-row,
+.osk-kit-node .dom-widget:has(.osk-widget-row),
+.osk-kit-node .dom-widget:has(.osk-kit-row) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+/* 连续壳宿主贴死（抵消 1px 描边叠缝） */
+.osk-kit-node .dom-widget:has(.osk-widget-row) + .dom-widget:has(.osk-widget-row),
+.osk-kit-node .dom-widget:has(.osk-kit-row) + .dom-widget:has(.osk-kit-row),
+.osk-kit-node .dom-widget:has(.osk-widget-row) + .dom-widget:has(.osk-btn-row),
+.osk-kit-node .dom-widget:has(.osk-btn-row) + .dom-widget:has(.osk-widget-row) {
+    margin-top: -1px !important;
+}
+
+/*
+ * Comfy Vue 控件列表自带 Tailwind gap-y-1（约 4px）——
+ * 这才是两行黑底之间那条缝；只改行 margin=0 不够。
+ * 节点拉高时网格会 stretch 每一行 → 行距被撑开；内容顶对齐 + 单行钉死高度。
+ */
+.osk-kit-node .lg-node-widgets,
+.osk-kit-node .node-body,
+.osk-kit-node .comfy-node-body,
+.osk-kit-node .node-widgets,
+.osk-kit-node .widgets {
+    /* 只灭纵向；不要用 gap 缩写，否则列间距一并清掉 */
+    row-gap: 0 !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-content: start !important;
+    grid-auto-rows: max-content !important;
+}
+
+/* 固定行：顶对齐、勿被网格拉高。grow 预览见 .osk-grow-host */
+.osk-kit-node .lg-node-widget:not(.osk-grow-host) {
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    align-self: start !important;
+    height: auto !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+}
+
+/* grow 预览：吃掉节点多余高度，图片居中 contain，禁止再被 height:auto 盖掉 */
+.osk-kit-node .lg-node-widget.osk-grow-host,
+.osk-kit-node .dom-widget.osk-grow-host {
+    margin: 0 !important;
+    padding: 0 !important;
+    align-self: stretch !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+}
+
+.osk-kit-node .osk-grow-host .osk-grow-media,
+.osk-kit-node .osk-grow-host img,
+.osk-kit-node .osk-grow-host canvas,
+.osk-kit-node .osk-grow-host video {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    display: block !important;
+    margin: 0 auto !important;
+}
+
+/* 单行壳钉死；多行 / grow 预览仍可长高 */
+.osk-kit-node .osk-widget-row:not(.osk-widget-row--multiline):not(.osk-kit-row--multiline),
+.osk-kit-node .osk-kit-row:not(.osk-widget-row--multiline):not(.osk-kit-row--multiline) {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    align-self: start !important;
+    flex: 0 0 auto !important;
+}
+
+.osk-kit-node .osk-widget-row--multiline,
+.osk-kit-node .osk-kit-row--multiline {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 80px !important;
+    align-self: stretch !important;
+    flex: 1 1 auto !important;
+}
+
+/* 原生重复标签（由 JS 标记）彻底藏掉，避免双字 */
+.osk-kit-node [data-osk-native-label="1"] {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* 已被壳替换的原控件 DOM */
+.osk-kit-node [data-osk-orig-hidden="1"],
+.osk-kit-node .osk-orig-hidden {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/*
+ * 已套壳的 KIT 节点：凡不含我们壳/分区/按钮的原生控件宿主一律去掉
+ * （解决「上边原控件 + 下边壳」重复）
+ */
+.osk-kit-node.osk-kit-shelled .dom-widget:not(:has(.osk-widget-row)):not(:has(.osk-kit-row)):not(:has(.osk-section-header)):not(:has(.osk-btn)):not(:has(.osk-btn-row)),
+.osk-kit-node.osk-kit-shelled .svelte-widget:not(:has(.osk-widget-row)):not(:has(.osk-kit-row)):not(:has(.osk-section-header)):not(:has(.osk-btn)):not(:has(.osk-btn-row)),
+.osk-kit-node.osk-kit-shelled .widget:not(:has(.osk-widget-row)):not(:has(.osk-kit-row)):not(:has(.osk-section-header)):not(:has(.osk-btn)):not(:has(.osk-btn-row)),
+.osk-kit-node.osk-kit-shelled .comfy-widget:not(:has(.osk-widget-row)):not(:has(.osk-kit-row)):not(:has(.osk-section-header)):not(:has(.osk-btn)):not(:has(.osk-btn-row)) {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* 壳内控件：无底无边，单行值右对齐（不是右边再套框） */
+.osk-widget-row .osk-shell-control,
+.osk-kit-row .osk-shell-control {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: #e8e8e8 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+.osk-widget-row:not(.osk-widget-row--multiline) .osk-shell-control,
+.osk-kit-row:not(.osk-kit-row--multiline) .osk-shell-control {
+    text-align: right !important;
+}
+
+.osk-widget-row--multiline .osk-shell-control,
+.osk-kit-row--multiline .osk-shell-control {
+    text-align: left !important;
+}
+
+.osk-widget-row .osk-shell-control--button {
+    cursor: pointer !important;
+    width: auto !important;
+    margin-left: auto !important;
+}
+
+/* 通用整行 toggle（任意行右侧） */
+.osk-toggle {
+    appearance: none !important;
+    flex: 0 0 auto !important;
+    width: 36px !important;
+    height: 20px !important;
+    margin: 0 0 0 auto !important;
+    padding: 2px !important;
+    border-radius: 999px !important;
+    border: 1px solid #2a2a2a !important;
+    background: #1a1a1a !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: background 0.12s ease, border-color 0.12s ease !important;
+}
+
+.osk-toggle.is-on {
+    background: #3d3d3d !important;
+    border-color: #d0d0d0 !important;
+}
+
+.osk-toggle__knob {
+    display: block !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50% !important;
+    background: #f0f0f0 !important;
+    transition: transform 0.12s ease !important;
+    pointer-events: none !important;
+}
+
+.osk-toggle.is-on .osk-toggle__knob {
+    transform: translateX(16px) !important;
+}
+
+.osk-widget-row:hover .osk-toggle,
+.osk-kit-row:hover .osk-toggle {
+    border-color: #d0d0d0 !important;
+}
+
+/* —— 分区头（贴近图2 行底） —— */
 .osk-section-header {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
     box-sizing: border-box;
-    margin: 2px 0;
-    padding: 4px 8px;
-    height: 28px;
-    min-height: 28px;
-    max-height: 28px;
+    margin: 0;
+    padding: 0 12px;
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
     flex: 0 0 auto;
     overflow: hidden;
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.08),
-        rgba(255, 255, 255, 0.03)
-    );
-    color: #e8e8e8;
+    border-radius: 6px;
+    border: none;
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
     cursor: pointer;
     user-select: none;
     line-height: 1.2;
+    box-shadow: none;
+    outline: none;
 }
 
 .osk-section-header:hover {
-    border-color: rgba(255, 255, 255, 0.28);
-    background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.12),
-        rgba(255, 255, 255, 0.05)
-    );
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
 }
 
 .osk-section-header.is-collapsed {
     opacity: 0.92;
+    color: #9aa3ad;
 }
 
 .osk-section-chevron {
@@ -56,24 +598,101 @@
     white-space: nowrap;
 }
 
-/* countButtons：显示 plusLabel/minusLabel，不受内部 name 影响 */
-.osk-count-btn {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 2px 0;
-    padding: 4px 8px;
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.06);
-    color: #e8e8e8;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    line-height: 1.2;
+/* —— 按钮：与行壳同系，深底 + 细描边，悬停描边提亮 —— */
+.osk-btn-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    background: transparent !important;
+    border: none !important;
 }
 
-.osk-count-btn:hover {
-    border-color: rgba(255, 255, 255, 0.32);
-    background: rgba(255, 255, 255, 0.1);
+.osk-btn,
+button.osk-btn {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    border-radius: 8px !important;
+    border: 1px solid #3a3a3a !important;
+    background: #141414 !important;
+    color: #f0f0f0 !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    text-shadow: none !important;
+    transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+.osk-btn--muted,
+button.osk-btn--muted {
+    background: #121212 !important;
+    border-color: #333333 !important;
+    color: #b0b0b0 !important;
+}
+
+.osk-btn--block {
+    width: 100% !important;
+}
+
+.osk-btn-row > .osk-btn {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+.osk-btn:hover,
+button.osk-btn:hover,
+.osk-btn--muted:hover,
+button.osk-btn--muted:hover {
+    background: #1c1c1c !important;
+    border-color: #d0d0d0 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 1px rgba(230, 230, 230, 0.45) !important;
+}
+
+.osk-btn:active,
+button.osk-btn:active {
+    background: #141414 !important;
+    border-color: #f0f0f0 !important;
+}
+
+.osk-btn:focus-visible,
+button.osk-btn:focus-visible,
+.osk-section-header:focus-visible {
+    outline: none !important;
+    border-color: #f0f0f0 !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) !important;
+}
+
+.dom-widget:has(.osk-btn),
+.dom-widget:has(.osk-btn-row),
+.dom-widget:has(.osk-section-header) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 36px !important;
+    height: auto !important;
 }

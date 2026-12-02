@@ -1,7 +1,7 @@
 [project]
 name = "odinsam-kit"
 description = "OdinSamKit — reusable ComfyUI node UI helpers (sections, collapse, dynamic I/O visibility)"
-version = "0.2.11"
+version = "0.2.63"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = []

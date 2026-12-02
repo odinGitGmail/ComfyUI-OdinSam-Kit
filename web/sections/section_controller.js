@@ -2,14 +2,17 @@
 
 import { SECTION_WIDGET_PREFIX } from "../core/constants.js";
 import {
-    findInput,
     findWidget,
     moveWidgetBefore,
     refreshNodeSize,
-    setInputVisible,
     setWidgetVisible,
 } from "../core/widget_utils.js";
 import { evaluateCountWidgetVisibility } from "../dynamic/count_sync.js";
+import {
+    rememberInputCatalog,
+    resolveManagedInputPresence,
+    syncInputPresence,
+} from "../dynamic/input_presence.js";
 import { collectAllChainNames } from "../dynamic/link_chain.js";
 import {
     applyVisibilityEvaluation,
@@ -83,10 +86,11 @@ export function refreshNodeUi(node, config) {
 
     const evaluation = evaluateVisibility(node, config.visibility);
     const countEval = evaluateCountWidgetVisibility(node, config.countSync);
-    // 链式口折叠由 link-chain 增删，不在这里 hide（Comfy 对 input.hidden 不可靠）
+    // 链式口由 link-chain 增删；其余管辖口走在场同步（禁止只 hidden）
     const chainNames = collectAllChainNames(config);
+    rememberInputCatalog(node);
 
-    // 1) 仅处理「不受 visibility / countSync 管辖」的分区成员
+    // 1) 仅处理「不受 visibility / countSync 管辖」的分区控件
     for (const section of config.sections || []) {
         const collapsed = isSectionCollapsed(node, section.id, section.defaultCollapsed);
         for (const name of section.widgets || []) {
@@ -94,22 +98,16 @@ export function refreshNodeUi(node, config) {
             if (countEval.controlledWidgets.has(name)) continue;
             setWidgetVisible(node, findWidget(node, name), !collapsed);
         }
-        for (const name of section.inputs || []) {
-            if (evaluation.controlledInputs.has(name)) continue;
-            if (chainNames.has(name)) continue;
-            setInputVisible(findInput(node, name), !collapsed);
-        }
 
         const header = findWidget(node, `${SECTION_WIDGET_PREFIX}${section.id}`);
         header?.oskRepaint?.();
     }
 
-    // 2) visibility 受控项：规则允许 ∩ 分区未折叠
+    // 2) visibility 受控控件：规则允许 ∩ 分区未折叠（口见步骤 4）
     applyVisibilityEvaluation(
         node,
         evaluation,
-        (name) => !isInCollapsedSection(config, node, name, "widgets"),
-        (name) => !isInCollapsedSection(config, node, name, "inputs")
+        (name) => !isInCollapsedSection(config, node, name, "widgets")
     );
 
     // 3) countSync 编号控件：count 允许 ∩ 分区未折叠（禁止展开分区时全亮）
@@ -120,7 +118,35 @@ export function refreshNodeUi(node, config) {
         setWidgetVisible(node, findWidget(node, name), show);
     }
 
+    // 4) 非链式管辖口：按分区 ∩ visibility 真实增删（已接线允许断线）
+    const { managed, visible } = resolveManagedInputPresence(
+        node,
+        config,
+        evaluation,
+        chainNames,
+        isSectionCollapsed
+    );
+    syncInputPresence(node, managed, visible);
+
     refreshNodeSize(node);
+}
+
+/**
+ * 拆除节点上全部 / 多余的分区标题。
+ * @param {object} node
+ * @param {Set<string>|null} keepNames 若给出则只删不在集合内的头；null=全删
+ */
+function purgeSectionHeaders(node, keepNames = null) {
+    const list = [...(node.widgets || [])];
+    let removed = false;
+    for (const widget of list) {
+        const name = String(widget?.name || "");
+        if (!name.startsWith(SECTION_WIDGET_PREFIX)) continue;
+        if (keepNames && keepNames.has(name)) continue;
+        removeNodeWidget(node, widget);
+        removed = true;
+    }
+    return removed;
 }
 
 /**
@@ -135,13 +161,26 @@ export function ensureSections(node, config, onRefresh) {
         else refreshNodeUi(node, config);
     };
 
-    if (!node || !config?.sections?.length) {
+    if (!node) return;
+
+    // sections 为空：不得留头（含从有分区升级到无分区）
+    if (!config?.sections?.length) {
+        const purged = purgeSectionHeaders(node, null);
+        node.__oskBound = false;
         if (config?.visibility?.length || config?.countSync?.length) {
             bindWatchCallbacks(node, config.visibility, refresh);
             refresh();
+        } else if (purged) {
+            refreshNodeSize(node);
         }
         return;
     }
+
+    // 配置里已删除的分区：把头拆掉
+    const keepNames = new Set(
+        config.sections.map((s) => `${SECTION_WIDGET_PREFIX}${s.id}`)
+    );
+    purgeSectionHeaders(node, keepNames);
 
     // 允许升级：若仍有 DOM 分区头，强制走重建逻辑
     const hasDomHeader = (node.widgets || []).some(
@@ -160,7 +199,7 @@ export function ensureSections(node, config, onRefresh) {
     for (const section of config.sections) {
         const headerName = `${SECTION_WIDGET_PREFIX}${section.id}`;
         const existing = findWidget(node, headerName);
-        // 旧 DOM 分区头会吞高度 → 拆掉重建为 canvas button
+        // 旧 DOM 分区头与当前实现不一致 → 拆掉重建
         if (existing?.element) {
             removeNodeWidget(node, existing);
         } else if (existing && !existing.element) {
